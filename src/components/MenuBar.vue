@@ -126,7 +126,6 @@ const apps = {
 const articles = {
   name: "Articles",
   children: [
-    { name: "Trevorism Documentation", link: link("/docs") },
     {
       name: "Prototype Driven Development 05/2013",
       link: link("/articles/prototype"),
@@ -143,11 +142,12 @@ const articles = {
   ],
 };
 
-const contact = { name: "Contact", link: link("/contact") };
+const docs = { name: "Docs", link: link("/docs") };
+const pricing = { name: "Pricing", link: link("/pricing") };
+const github = { name: "GitHub", link: "https://github.com/trevorism" };
 const tools = {
   name: "Tools",
   children: [
-    { name: "Github", link: "https://github.com/trevorism" },
     {
       name: "Kanban Flow",
       link: "https://kanbanflow.com/board/a6a2c3aa67d9492ac64007975f9f322a",
@@ -179,14 +179,10 @@ const account = computed(() => {
 });
 
 const leftMenuBar = computed(() => {
-  let arr = [apps, articles, contact];
-
-  if (authenticated.value) {
-    arr.push(tools);
-  }
+  let arr = [docs, apps, articles, pricing, github];
 
   if (isAdmin.value) {
-    arr.push(admin);
+    arr.push(tools, admin);
   }
   return arr;
 });
