@@ -197,6 +197,38 @@ describe("MenuBar", () => {
     expect(auth.logout).toHaveBeenCalledTimes(1);
   });
 
+  it("leads with the docs and links to pricing and the source", () => {
+    const wrapper = mount(MenuBar);
+    const labels = wrapper
+      .findAllComponents({ name: "VaNavbarItem" })
+      .map((item) =>
+        item.findComponent({ name: "VaButtonDropdown" }).exists()
+          ? item.findComponent({ name: "VaButtonDropdown" }).props("label")
+          : item.text().trim(),
+      )
+      .filter(Boolean);
+
+    expect(labels.slice(0, 5)).toEqual(["Docs", "Apps", "Articles", "Pricing", "GitHub"]);
+    expect(findByText(wrapper, "a", "GitHub").attributes("href")).toBe("https://github.com/trevorism");
+    expect(findByText(wrapper, "a", "Contact")).toBeUndefined();
+  });
+
+  it("hides the tools menu from signed in users who are not administrators", async () => {
+    signIn();
+    const wrapper = mount(MenuBar);
+    await nextTick();
+
+    expect(findDropdown(wrapper, "Tools")).toBeUndefined();
+  });
+
+  it("offers the tools menu to an administrator", async () => {
+    signIn({ admin: true });
+    const wrapper = mount(MenuBar);
+    await nextTick();
+
+    expect(findDropdown(wrapper, "Tools")).toBeDefined();
+  });
+
   it("hides the admin menu from non admin users", async () => {
     signIn();
     const wrapper = mount(MenuBar);
@@ -253,7 +285,8 @@ describe("MenuBar", () => {
     const wrapper = mount(MenuBar, { props: { local: true } });
 
     expect(findByText(wrapper, "a", "Register").attributes("href")).toBe("/register");
-    expect(findByText(wrapper, "a", "Contact").attributes("href")).toBe("/contact");
+    expect(findByText(wrapper, "a", "Docs").attributes("href")).toBe("/docs");
+    expect(findByText(wrapper, "a", "Pricing").attributes("href")).toBe("/pricing");
   });
 
   it("lets an app force absolute links", () => {
